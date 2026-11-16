@@ -58,7 +58,7 @@ For each network device:
 - Detect duplicate VLANs within its configuration.
 - Identify unauthorized VLANs.
 - Identify missing required VLANs.
-- Use a flag to indicate whether the device has any issues.
+- Indicate if the device has any problems and state what they are.
 
 > **Commit 2:** Individual VLAN audit.
 
