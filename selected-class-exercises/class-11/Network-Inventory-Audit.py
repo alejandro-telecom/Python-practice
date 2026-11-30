@@ -1,18 +1,6 @@
 # Exercise of Class 11 — Network Inventory Audit
-
-# Note:
-# In this version, unauthorized VLANs are identified and associated with
-# each individual device, a requirement that should have been completed
-# in the previous commit.
 #
-# Due to a misunderstanding in the previous implementation, unauthorized
-# VLANs were initially identified only at the network-wide level.
-# This version corrects that behavior by identifying unauthorized VLANs
-# per device while also maintaining a global list of unauthorized VLANs.
-#
-# This resulted in a small adjustment between commits.
 # Device inventory
-
 # (hostname, management_ip, location, vlans) 
 
 inventory = [
@@ -41,6 +29,8 @@ duplicate_vlans_same_host = []
 device_unauthorized_vlan_relations = []
 missing_required_vlans_list = []
 hosts_to_check = set()
+vlan_HQ = set()
+vlan_BRANCH = set()
 
 # Loop through the inventory
 for hostname, management_ip, location, vlans in inventory:
@@ -75,6 +65,14 @@ for hostname, management_ip, location, vlans in inventory:
     # Listing unauthorized VLANs
     for vlanx in device_unauthorized_vlans:
         unauthorized_vlan_list.add(vlanx)
+    
+    # Distributing VLANs according to their location
+    if location == "HQ":
+        for vlan in vlans:
+            vlan_HQ.add(vlan)
+    else:
+        for vlan in vlans:
+            vlan_BRANCH.add(vlan)
 
 # Approved VLANs in use
 vlan_ok_in_use = all_seen_vlans & approved_vlans                  
@@ -94,54 +92,70 @@ for duplicated in duplicate_ips:
     for hostname, management_ip, location, vlans in inventory:
         if duplicated == management_ip:
             duplicate_ip_devices.append((hostname, duplicated))
-   
+ 
+# Set operations with VLANs from locations
+vlans_compartidas = vlan_HQ & vlan_BRANCH  
+diff_HQ_BRANCH = vlan_HQ - vlan_BRANCH
+diff_BRANCH_HQ = vlan_BRANCH - vlan_HQ 
 
 print('\t\t\tREPORT') 
 print(f"\nTotal devices: {total_devices}")  
 
 print('\nIPs')
-print(f'-There are {len(set(ip_list))} IP addresses:')
+print(f'- There are {len(set(ip_list))} IP addresses:')
 for ip in set(ip_list):
     print(f"\t{ip}")
-print(f"-There are {len(seen_ips) - len(duplicate_ips)} non-duplicated IPs.")
+print(f"- There are {len(seen_ips) - len(duplicate_ips)} non-duplicated IPs.")
 
 if duplicate_ips:
-    print(f"-Duplicate IPs: {duplicate_ips}")
-    print("-Duplicate relationship (hostname, ip):")
+    print(f"- Duplicate IPs: {duplicate_ips}")
+    print("- Duplicate relationship (hostname, ip):")
     for hostname, ip in duplicate_ip_devices:
         print(f"\t{hostname}, {ip}")
 else:
-    print(f"-There are no duplicate IPs")
+    print(f"- There are no duplicate IPs")
     
 print('\nVLANs')  
-print("-VLANs present in the inventory are:")
+print("- VLANs present in the inventory are:")
 print(f"\t{all_seen_vlans}")
-print('-Duplicate VLANs on the same host are (vlan, hostname):')
+print('- Duplicate VLANs on the same host are (vlan, hostname):')
 print(f'\t{duplicate_vlans_same_host}')
 if device_unauthorized_vlan_relations:
-    print("-Device-unauthorized VLAN relationship (only devices that have them)")
+    print("- Device-unauthorized VLAN relationship (only devices that have them):")
     for device, vlans in device_unauthorized_vlan_relations:
         print(f'\t  {device} → {vlans}')
 if unauthorized_vlan_list:
-    print('-Unauthorized VLANs are:')
+    print('- Unauthorized VLANs are:')
     print(f'\t{unauthorized_vlan_list}')
 else:
-    print('-All VLANs are authorized')
+    print('- All VLANs are authorized')
 if missing_required_vlans_list:
-    print('-Missing required hostname-VLAN relationship:')
+    print('- Missing required hostname-VLAN relationship:')
     print(f'\t{missing_required_vlans_list}')
 else:
-    print('-All hosts have the required VLANs')
+    print('- All hosts have the required VLANs')
 if hosts_to_check:
-    print('-Relationship (hostname to check, reason):')
+    print('- Relationship (hostname to check, reason):')
     for hostname, reason in hosts_to_check:
         print(f'\t  {hostname} → {reason}')
 else:
-    print('-No devices to check')
-print('-Approved VLANs in use are:')
+    print('- No devices to check')
+print('- Approved VLANs in use are:')
 print(f'\t{vlan_ok_in_use}')
 if approved_vlans_not_in_use:
-    print("-Approved VLANs not in use are:")
+    print("- Approved VLANs not in use are:")
     print(f"\t{approved_vlans_not_in_use}")
 else:
-    print("-All approved VLANs are in use")
+    print("- All approved VLANs are in use")
+    
+print("\nLocation")
+print("- VLANs present in HQ are:")
+print(f"\t{vlan_HQ}")
+print("- VLANs present in Branch are:")
+print(f"\t{vlan_BRANCH}")
+print("- VLANs shared between HQ and Branch:")
+print(f"\t{vlans_compartidas}")
+print("- Difference HQ - Branch:")
+print(f"\t{diff_HQ_BRANCH}")
+print("- Difference Branch - HQ:")
+print(f"\t{diff_BRANCH_HQ}")
