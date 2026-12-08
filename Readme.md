@@ -28,8 +28,8 @@ The learning path follows a progressive roadmap of **35 classes**, combining the
 
 9. Class 9 — Lists
 10. Class 10 — Lists and Loops
-11. **Class 11 — Tuples and Sets**
-12. Class 12 — Dictionaries
+11. Class 11 — Tuples and Sets
+12. **Class 12 — Dictionaries**
 13. Class 13 — Combined Data Structures
 14. Class 14 — Review and Mini Project 2
 
